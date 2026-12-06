@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "TimeTrace for ChatGPT",
+  "version": "0.1.1",
+  "minimum_chrome_version": "120",
+  "description": "See how much time you spend in ChatGPT on the web with a local activity timeline.",
+  "permissions": ["storage", "idle", "alarms"],
+  "host_permissions": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html", "default_icon": "icon128.png"},
+  "icons": {"128": "icon128.png"},
+  "incognito": "not_allowed"
+}

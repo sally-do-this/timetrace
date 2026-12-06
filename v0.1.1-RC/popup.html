@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TimeTrace</title><style>
+*{box-sizing:border-box}body{font:14px system-ui,sans-serif;width:370px;margin:0;padding:18px;color:#153239;background:#fbfdfc}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header>div{display:flex;align-items:center;gap:8px}h1{font-size:18px;margin:0}h2{font-size:34px;margin:6px 0 0;font-variant-numeric:tabular-nums}h3{font-size:13px;margin:0 0 8px}small{color:#476068}button,input{font:inherit;padding:7px;border:1px solid #b6ccc4;border-radius:7px;background:white;color:inherit}button{cursor:pointer}section{border-top:1px solid #d8e7e2;padding:12px 0}.row{margin:8px 0}.name{overflow-wrap:anywhere;flex:1}.duration{white-space:nowrap;font-variant-numeric:tabular-nums}.bar{height:5px;background:#378571;border-radius:4px}#timeline{max-height:190px;overflow:auto}.total{margin:12px 0;background:#e4f7ee;padding:12px;border-radius:9px}footer{margin-top:5px}
+</style></head><body>
+<header><div><img alt="" src="icon128.png" width="26" height="26"><h1>TimeTrace</h1></div><button id="language" type="button">中文</button></header>
+<div class="total"><small id="status" role="status">Loading…</small><h2 id="total">—</h2></div>
+<div class="row"><input type="date" id="day" aria-label="Date"><button id="pause" type="button" disabled>Pause</button><button id="export" type="button" disabled>Export CSV</button></div>
+<section><h3 id="summary-heading">By conversation</h3><div id="summary"></div></section>
+<section><h3 id="timeline-heading">Activity timeline</h3><div id="timeline"></div></section>
+<footer><small id="note">Estimated time · stored locally</small><button id="clear" type="button" disabled>Clear data</button></footer>
+<script src="popup.js"></script></body></html>
