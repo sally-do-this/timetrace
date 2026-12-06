@@ -1,0 +1,11 @@
+const KEY='trace';
+let queue=Promise.resolve();
+function target(tab){try{const u=new URL(tab.url);if(!['chatgpt.com','chat.openai.com'].includes(u.hostname))return null;return {key:u.origin+u.pathname,title:(tab.title||'ChatGPT').replace(/\s*[-–|]\s*ChatGPT$/i,'')};}catch{return null;}}
+async function update(){const now=Date.now();const s=(await chrome.storage.local.get(KEY))[KEY]||{rows:[],active:null,paused:false};let next=null;try{const w=await chrome.windows.getLastFocused();if(w.focused&&!s.paused&&await chrome.idle.queryState(300)==='active'){const [t]=await chrome.tabs.query({active:true,windowId:w.id});next=target(t);}}catch{}
+const a=s.active;if(a){const end=Math.min(now,a.last+65000);if(end>a.last){let cursor=a.last;while(cursor<end){const midnight=new Date(cursor);midnight.setHours(24,0,0,0);const stop=Math.min(end,+midnight);const prev=s.rows.at(-1);if(prev&&prev.key===a.key&&prev.end===cursor&&new Date(prev.start).toDateString()===new Date(cursor).toDateString()){prev.end=stop;prev.title=a.title;}else{s.rows.push({key:a.key,title:a.title,start:cursor,end:stop});}cursor=stop;}}}
+s.active=next?{...next,last:now}:null;await chrome.storage.local.set({[KEY]:s});return s;}
+function run(fn=update){const p=queue.then(fn);queue=p.catch(console.error);return p;}
+chrome.idle.setDetectionInterval(300);
+chrome.alarms.create('tick',{periodInMinutes:0.5});
+chrome.alarms.onAlarm.addListener(()=>run());chrome.tabs.onActivated.addListener(()=>run());chrome.tabs.onUpdated.addListener((id,c)=>{if(c.url||c.title||c.status==='complete')run();});chrome.tabs.onRemoved.addListener(()=>run());chrome.windows.onFocusChanged.addListener(()=>run());chrome.idle.onStateChanged.addListener(()=>run());chrome.runtime.onStartup.addListener(()=>run(async()=>{const s=(await chrome.storage.local.get(KEY))[KEY];if(s){s.active=null;await chrome.storage.local.set({[KEY]:s});}return update();}));chrome.runtime.onInstalled.addListener(()=>run());
+chrome.runtime.onMessage.addListener((m,sender,reply)=>{run(async()=>{let s=await update();if(m.type==='pause'){s.paused=!s.paused;s.active=null;await chrome.storage.local.set({[KEY]:s});s=await update();}if(m.type==='clear'){s.rows=[];s.active=null;await chrome.storage.local.set({[KEY]:s});s=await update();}return s;}).then(reply,e=>reply({error:String(e)}));return true;});
